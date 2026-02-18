@@ -1,7 +1,14 @@
 let canvas = document.querySelector("#tetris");
-let scoreboard = document.querySelector("h2");
+let scoreboard = document.querySelector("#scoreboard");
 let ctx = canvas.getContext("2d");
+let gameInterval;
 ctx.scale(30,30);
+
+bool: flag = false;
+
+let startButton = document.querySelector("#start-button");
+startButton.addEventListener("click",startGame);
+
 
 const SHAPES = [
     [
@@ -39,7 +46,7 @@ const SHAPES = [
         [1,1],
         [1,1],
     ]
-]
+];
 
 const COLORS = [
     "#fff",
@@ -50,7 +57,7 @@ const COLORS = [
     "#efdf48",
     "#f9a52c",
     "#e24ee7"
-]
+];
 
 const ROWS = 20;
 const COLS = 10;
@@ -59,7 +66,6 @@ let grid = generateGrid();
 let fallingPieceObj = null;
 let score = 0;
 
-setInterval(newGameState,500);
 function newGameState(){
     checkGrid();
     if(!fallingPieceObj){
@@ -75,7 +81,7 @@ function checkGrid(){
         let allFilled = true;
         for(let j=0;j<grid[0].length;j++){
             if(grid[i][j] == 0){
-                allFilled = false
+                allFilled = false;
             }
         }
         if(allFilled){
@@ -91,7 +97,7 @@ function checkGrid(){
     }else if(count == 3){
         score+=50;
     }else if(count>3){
-        score+=100
+        score+=100;
     }
     scoreboard.innerHTML = "Score: " + score;
 }
@@ -101,7 +107,7 @@ function generateGrid(){
     for(let i=0;i<ROWS;i++){
         grid.push([]);
         for(let j=0;j<COLS;j++){
-            grid[i].push(0)
+            grid[i].push(0);
         }
     }
     return grid;
@@ -113,7 +119,7 @@ function randomPieceObject(){
     let colorIndex = ran+1;
     let x = 4;
     let y = 0;
-    return {piece,colorIndex,x,y}
+    return {piece,colorIndex,x,y};
 }
 
 function renderPiece(){
@@ -132,7 +138,7 @@ function moveDown(){
     if(!collision(fallingPieceObj.x,fallingPieceObj.y+1))
         fallingPieceObj.y+=1;
     else{
-        let piece = fallingPieceObj.piece
+        let piece = fallingPieceObj.piece;
         for(let i=0;i<piece.length;i++){
             for(let j=0;j<piece[i].length;j++){
                 if(piece[i][j] == 1){
@@ -142,10 +148,11 @@ function moveDown(){
                 }
             }
         }
-        if(fallingPieceObj.y == 0){
+        if(fallingPieceObj.y == 0 && flag == false){
             alert("Gamer Over!!! Start New Game");
-            grid = generateGrid();
-            score = 0;
+            flag = true;
+            // // grid = generateGrid();
+            // // score = 0;
         }
         fallingPieceObj = null;
     }
@@ -175,7 +182,7 @@ function rotate(){
     }
     for(let i=0;i<piece.length;i++){
         for(let j=0;j<piece[i].length;j++){
-            rotatedPiece[i][j] = piece[j][i]
+            rotatedPiece[i][j] = piece[j][i];
         }
     }
 
@@ -183,24 +190,24 @@ function rotate(){
         rotatedPiece[i] = rotatedPiece[i].reverse();
     }
     if(!collision(fallingPieceObj.x,fallingPieceObj.y,rotatedPiece))
-        fallingPieceObj.piece = rotatedPiece
-    renderGame()
+        fallingPieceObj.piece = rotatedPiece;
+    renderGame();
 }
 
 function collision(x,y,rotatedPiece){
-    let piece = rotatedPiece || fallingPieceObj.piece
+    let piece = rotatedPiece || fallingPieceObj.piece;
     for(let i=0;i<piece.length;i++){
         for(let j=0;j<piece[i].length;j++){
             if(piece[i][j] == 1){
-            let p = x+j;
-            let q = y+i;
-            if(p>=0 && p<COLS && q>=0 && q<ROWS){
-                if(grid[q][p]>0){
+                let p = x+j;
+                let q = y+i;
+                if(p>=0 && p<COLS && q>=0 && q<ROWS){
+                    if(grid[q][p]>0){
+                        return true;
+                    }
+                }else{
                     return true;
-                }
-            }else{
-                return true;
-            }}
+                }}
         }
     }
     return false;
@@ -210,14 +217,30 @@ function renderGame(){
     for(let i=0;i<grid.length;i++){
         for(let j=0;j<grid[i].length;j++){
             ctx.fillStyle = COLORS[grid[i][j]];
-            ctx.fillRect(j,i,1,1)
+            ctx.fillRect(j,i,1,1);
         }
     }
     renderPiece();
 }
 
+function startGame(){
+    clearInterval(gameInterval);
+    grid = generateGrid();
+    score =0;
+    fallingPieceObj = randomPieceObject();
+
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    renderGame();
+
+    gameInterval = setInterval(newGameState, 500);
+}
+
+
+
 document.addEventListener("keydown",function(e){
     let key = e.key;
+
     if(key == "ArrowDown"){
         moveDown();
     }else if(key == "ArrowLeft"){
@@ -227,4 +250,4 @@ document.addEventListener("keydown",function(e){
     }else if(key == "ArrowUp"){
         rotate();
     }
-})
+});
